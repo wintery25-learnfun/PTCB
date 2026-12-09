@@ -4,7 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>樂學文理補習班 - 課指班電子聯絡簿</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
+  <script>
+    // 防護機制：鎖定家長手機「加入主畫面」後永遠直接開啟該家長專屬聯絡簿，絕不跳入老師操作端
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var mode = (params.get('mode') || '').trim().toLowerCase();
+        var BOUND_KEY = 'lexue_bound_parent_token';
+        if (mode === 'teacher') {
+          localStorage.removeItem(BOUND_KEY);
+          return;
+        }
+        var urlTok = (params.get('t') || params.get('token') || '').trim();
+        if (urlTok) {
+          localStorage.setItem(BOUND_KEY, urlTok);
+        } else {
+          var savedTok = (localStorage.getItem(BOUND_KEY) || '').trim();
+          if (savedTok) {
+            urlTok = savedTok;
+            var newUrl = window.location.origin + window.location.pathname + '?t=' + encodeURIComponent(savedTok);
+            window.history.replaceState(null, '', newUrl);
+          }
+        }
+        if (urlTok) {
+          var baseDir = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+          var dynManifest = {
+            name: '樂學文理補習班 - 電子聯絡簿',
+            short_name: '樂學聯絡簿',
+            description: '樂學文理補習班課指班專屬電子聯絡簿（官LINE：@661lxdyd）',
+            start_url: window.location.origin + window.location.pathname + '?t=' + encodeURIComponent(urlTok),
+            scope: baseDir,
+            display: 'standalone',
+            background_color: '#ede5d8',
+            theme_color: '#7c5434',
+            icons: [
+              { src: baseDir + 'icon-180.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
+              { src: baseDir + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          var blob = new Blob([JSON.stringify(dynManifest)], { type: 'application/manifest+json' });
+          var linkEl = document.getElementById('pwaManifestLink');
+          if (linkEl) linkEl.href = URL.createObjectURL(blob);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <meta name="theme-color" content="#7c5434" />
@@ -2379,16 +2424,27 @@
         border-radius: 16px !important;
         width: 100%;
       }
-      .parent-preview-card .brand-logo {
-        height: 44px;
-        max-width: 128px;
+      .parent-header-grid {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 14px !important;
       }
-      .parent-preview-card [style*="min-width:280px"] {
+      .parent-header-left {
+        width: 100% !important;
         min-width: 0 !important;
+      }
+      .parent-header-cal {
+        max-width: 100% !important;
         width: 100% !important;
       }
-      .parent-preview-card [style*="gap:22px"] {
-        gap: 12px !important;
+      .parent-preview-card .brand-logo {
+        height: 52px !important;
+        max-width: 140px !important;
+      }
+      #parentViewStudentLine {
+        font-size: 17px !important;
+        padding: 6px 16px !important;
+        width: 100%;
       }
       .parent-hw-item {
         flex-direction: column;
@@ -2952,14 +3008,14 @@
       <section id="parentWorkspace" class="main-panel hidden" style="background:transparent;border:none;box-shadow:none;padding:0;">
         <div class="parent-preview-card" style="max-width:820px;">
           <div style="border-bottom:2px solid var(--border);padding-bottom:16px;margin-bottom:18px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;">
+            <div class="parent-header-grid" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;">
               <!-- Left Column: Logo + Centered 2-line Title, and Student Name/Class directly below -->
-              <div style="flex:1;min-width:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
-                <div style="display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:nowrap;">
+              <div class="parent-header-left" style="flex:1;min-width:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:nowrap;">
                   <img class="brand-logo" src="./brand-logo.png" alt="樂學文理補習班 LOGO" style="height:84px;max-width:185px;" />
                   <div style="display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.35;white-space:nowrap;">
-                    <div style="font-size:26px;font-weight:800;color:var(--primary);letter-spacing:0.18em;padding-left:0.18em;">課指班</div>
-                    <div style="font-size:26px;font-weight:800;color:var(--primary);letter-spacing:0.04em;">電子聯絡簿</div>
+                    <div style="font-size:24px;font-weight:800;color:var(--primary);letter-spacing:0.18em;padding-left:0.18em;">課指班</div>
+                    <div style="font-size:24px;font-weight:800;color:var(--primary);letter-spacing:0.04em;">電子聯絡簿</div>
                   </div>
                 </div>
                 <div id="parentViewStudentLine" style="background:var(--bg-card-soft);border:1px solid var(--border);border-radius:999px;padding:7px 22px;font-size:20px;font-weight:800;color:var(--primary);text-align:center;">
@@ -2968,7 +3024,7 @@
               </div>
 
               <!-- Right Column: Polished Synced Calendar Widget -->
-              <div style="width:100%;max-width:345px;background:var(--bg-card-soft);border:1px solid var(--border-strong);border-radius:16px;padding:14px;box-shadow:var(--shadow-sm);">
+              <div class="parent-header-cal" style="width:100%;max-width:345px;background:var(--bg-card-soft);border:1px solid var(--border-strong);border-radius:16px;padding:14px;box-shadow:var(--shadow-sm);">
                 <div class="date-row">
                   <span class="date-label">日期</span>
                   <input id="parentDatePicker" class="date-input" type="date" value="2026-12-09" />
@@ -3579,7 +3635,20 @@
       }
       const TODAY_ISO = getLocalTodayIso();
       const URL_PARAMS = new URLSearchParams(window.location.search);
-      const PARENT_TOKEN = (URL_PARAMS.get('t') || URL_PARAMS.get('token') || '').trim();
+      const BOUND_PARENT_KEY = 'lexue_bound_parent_token';
+      const IS_FORCE_TEACHER = (URL_PARAMS.get('mode') || '').trim().toLowerCase() === 'teacher';
+      if (IS_FORCE_TEACHER) {
+        try { localStorage.removeItem(BOUND_PARENT_KEY); } catch (e) {}
+      }
+      const URL_PARENT_TOKEN = (URL_PARAMS.get('t') || URL_PARAMS.get('token') || '').trim();
+      let SAVED_PARENT_TOKEN = '';
+      if (!IS_FORCE_TEACHER) {
+        try { SAVED_PARENT_TOKEN = (localStorage.getItem(BOUND_PARENT_KEY) || '').trim(); } catch (e) {}
+      }
+      const PARENT_TOKEN = URL_PARENT_TOKEN || SAVED_PARENT_TOKEN;
+      if (URL_PARENT_TOKEN) {
+        try { localStorage.setItem(BOUND_PARENT_KEY, URL_PARENT_TOKEN); } catch (e) {}
+      }
       const IS_PARENT_PORTAL = PARENT_TOKEN.length > 0;
       let teacherPassword = sessionStorage.getItem(SESSION_PWD_KEY) || '';
       let cloudConnected = false;
@@ -4862,10 +4931,11 @@
             const jBtn = document.getElementById('jumpToReviewPubDateBtn');
             if (jBtn) {
               jBtn.addEventListener('click', () => {
-                setActiveDate(pubDate);
+                activeDate = pubDate;
                 reviewQuizOpen = true;
                 document.getElementById('reviewQuizBody').classList.remove('hidden');
                 document.getElementById('reviewQuizArrow').textContent = '▾';
+                renderAll();
                 showToast(`已切換至本週複習卷發佈日：${formatDateDisplay(pubDate)}`);
               });
             }
@@ -7896,11 +7966,10 @@
         const siblings = getFamilySiblings_(student);
         const labelNames = siblings.map((s) => s.name).join('、');
         const link = buildParentLink_(student);
-        const msgText = `【樂學文理補習班 - ${labelNames} 專屬電子聯絡簿】\n請點選下方專屬連結查看並簽名（${siblings.length > 1 ? '同一連結可切換查看兄妹／姊弟聯絡簿，' : ''}建議加入手機主畫面方便每天查看）：\n${link}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(msgText).then(() => showToast(`✅ 已複製「${labelNames}」的家長專屬保密連結！`)).catch(() => fallbackCopy(msgText));
+          navigator.clipboard.writeText(link).then(() => showToast(`✅ 已複製「${labelNames}」的純專屬網址！`)).catch(() => fallbackCopy(link));
         } else {
-          fallbackCopy(msgText);
+          fallbackCopy(link);
         }
       });
 
@@ -8070,11 +8139,10 @@
       document.getElementById('copySingleQrLinkBtn').addEventListener('click', () => {
         if (!currentQrSingleStudent) return;
         const link = buildParentLink_(currentQrSingleStudent);
-        const msgText = `【樂學文理補習班 - ${currentQrSingleStudent.name} 專屬電子聯絡簿】\n請點選下方專屬連結查看並簽名（建議加入手機主畫面方便每天查看）：\n${link}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(msgText).then(() => showToast(`✅ 已複製「${currentQrSingleStudent.name}」的家長專屬連結！`)).catch(() => fallbackCopy(msgText));
+          navigator.clipboard.writeText(link).then(() => showToast(`✅ 已複製「${currentQrSingleStudent.name}」的純專屬網址！`)).catch(() => fallbackCopy(link));
         } else {
-          fallbackCopy(msgText);
+          fallbackCopy(link);
         }
       });
 
@@ -8346,11 +8414,10 @@
               </div>
             `;
             row.querySelector('.copy-one-link-btn').addEventListener('click', () => {
-              const msg = `【樂學文理補習班 - ${entry.displayName} 專屬電子聯絡簿】\n請點選下方專屬連結查看並簽名（${isFam ? '同一連結可切換查看兄妹／姊弟聯絡簿，' : ''}建議加入手機主畫面方便每天查看）：\n${link}`;
               if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(msg).then(() => showToast(`✅ 已複製「${entry.displayName}」的專屬網址！`)).catch(() => fallbackCopy(msg));
+                navigator.clipboard.writeText(link).then(() => showToast(`✅ 已複製「${entry.displayName}」的純專屬網址！`)).catch(() => fallbackCopy(link));
               } else {
-                fallbackCopy(msg);
+                fallbackCopy(link);
               }
             });
             row.querySelector('.open-one-qr-btn').addEventListener('click', () => {
