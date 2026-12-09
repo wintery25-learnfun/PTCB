@@ -2,7 +2,6 @@
   "name": "樂學文理補習班 - 電子聯絡簿",
   "short_name": "樂學聯絡簿",
   "description": "樂學文理補習班課指班專屬電子聯絡簿（官LINE：@661lxdyd）",
-  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ede5d8",
   "theme_color": "#7c5434",

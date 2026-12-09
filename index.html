@@ -6,7 +6,10 @@
   <title>樂學文理補習班 - 課指班電子聯絡簿</title>
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <script>
-    // 防護機制：鎖定家長手機「加入主畫面」後永遠直接開啟該家長專屬聯絡簿，絕不跳入老師操作端
+    // 防護機制：
+    // 1. 家長專屬網址（?t=...）直接移除 manifest，以免 Android Chrome / iOS Safari「加入主畫面」把 ?t= 蓋掉！
+    //    （移除 manifest 後，手機「加入主畫面」會原封不動保存目前含 ?t= 的完整專屬網址，圖示仍由 apple-touch-icon / icon 顯示）
+    // 2. 同時在 localStorage 綁定家長亂碼，雙重保證絕不誤入老師端。
     (function () {
       try {
         var params = new URLSearchParams(window.location.search);
@@ -28,24 +31,8 @@
           }
         }
         if (urlTok) {
-          var baseDir = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
-          var dynManifest = {
-            name: '樂學文理補習班 - 電子聯絡簿',
-            short_name: '樂學聯絡簿',
-            description: '樂學文理補習班課指班專屬電子聯絡簿（官LINE：@661lxdyd）',
-            start_url: window.location.origin + window.location.pathname + '?t=' + encodeURIComponent(urlTok),
-            scope: baseDir,
-            display: 'standalone',
-            background_color: '#ede5d8',
-            theme_color: '#7c5434',
-            icons: [
-              { src: baseDir + 'icon-180.png', sizes: '180x180', type: 'image/png', purpose: 'any' },
-              { src: baseDir + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-            ]
-          };
-          var blob = new Blob([JSON.stringify(dynManifest)], { type: 'application/manifest+json' });
           var linkEl = document.getElementById('pwaManifestLink');
-          if (linkEl) linkEl.href = URL.createObjectURL(blob);
+          if (linkEl && linkEl.parentNode) linkEl.parentNode.removeChild(linkEl);
         }
       } catch (e) {}
     })();
@@ -9095,13 +9082,23 @@
         showToast('已清除「3. 家長留言」內容');
       });
 
-      // Init
+      // Init：家長網址進家長端；線上老師端必須帶 ?mode=teacher，裸網址一律鎖定不顯示老師端（100% 個資防護）
+      const IS_LOCAL_PREVIEW = window.location.protocol === 'file:';
       if (IS_PARENT_PORTAL) {
         bootParentPortal();
-      } else {
+      } else if (IS_FORCE_TEACHER || IS_LOCAL_PREVIEW) {
         renderAll();
         syncStickyOffsets();
         bootTeacherCloud();
+      } else {
+        document.body.classList.add('parent-portal-mode');
+        switchMainView('parent');
+        const overlay = document.getElementById('parentPortalOverlay');
+        const titleEl = document.getElementById('parentPortalOverlayTitle');
+        const descEl = document.getElementById('parentPortalOverlayDesc');
+        if (titleEl) titleEl.textContent = '🔒 請使用專屬連結開啟聯絡簿';
+        if (descEl) descEl.innerHTML = '為保護孩子個人資料，請由老師提供的<strong>家長專屬網址或 QR Code</strong>開啟聯絡簿。<br><span style="font-size:12px;color:#9c8a78;">（老師操作端請使用老師專用網址開啟）</span>';
+        if (overlay) overlay.classList.remove('hidden');
       }
     })();
   </script>
