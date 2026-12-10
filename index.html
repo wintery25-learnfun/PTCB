@@ -935,6 +935,24 @@
       font-weight: 600;
     }
 
+    /* 家長端收合表單下拉選單：獨立佔滿整列，避免 iOS / 手機版被壓扁無法辨識 */
+    .parent-form-select {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      box-sizing: border-box;
+    }
+
     .btn-smart-mini {
       padding: 8px 12px;
       border-radius: var(--radius-pill);
@@ -3089,31 +3107,36 @@
                 </div>
               </div>
               <div id="parentLeaveBody" class="hidden" style="margin-top:10px;">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
-                  <select id="parentLeaveType" class="teacher-select" style="max-width:200px;">
+                <div style="margin-bottom:10px;">
+                  <div style="font-size:15px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">請假假別</div>
+                  <select id="parentLeaveType" class="parent-form-select">
                     <option value="">-- 請選擇假別 --</option>
                     <option value="事假">事假</option>
                     <option value="病假">病假</option>
                     <option value="其他假別">其他假別</option>
                   </select>
-                  <label class="check-pill" style="padding:6px 12px;font-size:16px;">
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                  <label class="check-pill" style="padding:7px 14px;font-size:16px;">
                     <input type="radio" name="parentLeaveMode" value="single" checked />
                     <span>單選日期</span>
                   </label>
-                  <label class="check-pill" style="padding:6px 12px;font-size:16px;">
+                  <label class="check-pill" style="padding:7px 14px;font-size:16px;">
                     <input type="radio" name="parentLeaveMode" value="range" />
                     <span>區間複選</span>
                   </label>
                 </div>
-                <div id="parentLeaveSingleWrap" style="display:flex;align-items:center;gap:8px;">
-                  <span style="font-size:16px;color:var(--text-muted);">請假日期：</span>
-                  <input id="parentLeaveSingleDate" class="date-input" style="max-width:190px;" type="date" />
+                <div id="parentLeaveSingleWrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:16px;color:var(--text-muted);white-space:nowrap;">請假日期：</span>
+                  <input id="parentLeaveSingleDate" class="date-input" style="flex:1;min-width:160px;max-width:220px;min-height:42px;font-size:16px;" type="date" />
                 </div>
                 <div id="parentLeaveRangeWrap" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <span style="font-size:16px;color:var(--text-muted);">請假區間：</span>
-                  <input id="parentLeaveStartDate" class="date-input" style="max-width:180px;" type="date" />
-                  <span>～</span>
-                  <input id="parentLeaveEndDate" class="date-input" style="max-width:180px;" type="date" />
+                  <span style="font-size:16px;color:var(--text-muted);white-space:nowrap;">請假區間：</span>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:200px;">
+                    <input id="parentLeaveStartDate" class="date-input" style="flex:1;min-width:140px;max-width:185px;min-height:42px;font-size:16px;" type="date" />
+                    <span>～</span>
+                    <input id="parentLeaveEndDate" class="date-input" style="flex:1;min-width:140px;max-width:185px;min-height:42px;font-size:16px;" type="date" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -3128,14 +3151,20 @@
                 </div>
               </div>
               <div id="parentAssistBody" class="hidden" style="margin-top:10px;">
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <select id="parentAssistType" class="teacher-select" style="max-width:240px;">
-                    <option value="">-- 請選擇協助項目 --</option>
-                    <option value="提醒孩子吃藥">提醒孩子吃藥</option>
-                    <option value="提醒孩子擦藥">提醒孩子擦藥</option>
-                    <option value="其他">其他</option>
-                  </select>
-                  <input id="parentAssistNote" class="smart-input" style="flex:1;min-width:220px;" type="text" placeholder="加註說明（例如：幾點吃藥、要擦什麼藥...）" />
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div>
+                    <div style="font-size:15px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">協助項目</div>
+                    <select id="parentAssistType" class="parent-form-select">
+                      <option value="">-- 請選擇協助項目 --</option>
+                      <option value="提醒孩子吃藥">提醒孩子吃藥</option>
+                      <option value="提醒孩子擦藥">提醒孩子擦藥</option>
+                      <option value="其他">其他</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div style="font-size:15px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">加註說明（選填）</div>
+                    <input id="parentAssistNote" class="smart-input" style="width:100%;min-width:0;min-height:44px;font-size:16px;box-sizing:border-box;" type="text" placeholder="例如：幾點吃藥、要擦什麼藥..." />
+                  </div>
                 </div>
               </div>
             </div>
@@ -3648,16 +3677,51 @@
         return (GAS_API_URL || (state && state.smartSheetUrl) || '').trim();
       }
 
-      async function apiPost(payload) {
+      async function apiPost(payload, maxRetries = 2) {
         const url = getApiUrl();
         if (!url) throw new Error('尚未設定 Google Apps Script 網址');
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        return data;
+        let lastErr = null;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+              throw new Error(`連線狀態異常（HTTP ${res.status}）`);
+            }
+            const data = await res.json();
+            const errStr = String((data && data.error) || '');
+            const isLockBusy = Boolean(
+              data && data.ok === false && (
+                data.retryable ||
+                errStr.includes('鎖定逾時') ||
+                /lock/i.test(errStr) ||
+                errStr.includes('同時操作人數較多')
+              )
+            );
+            if (isLockBusy && attempt < maxRetries) {
+              await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+              continue;
+            }
+            if (isLockBusy) {
+              return {
+                ok: false,
+                retryable: true,
+                error: '目前同時使用人數較多，請稍候 2 秒後再點一次。'
+              };
+            }
+            return data;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < maxRetries) {
+              await new Promise((r) => setTimeout(r, 900 * (attempt + 1)));
+              continue;
+            }
+          }
+        }
+        throw lastErr || new Error('雲端連線逾時，請確認網路後再試一次');
       }
 
       function updateCloudBadge(online, text) {
@@ -4832,7 +4896,7 @@
       }
 
       function getParentReleaseInfo_(isoDate, grade) {
-        if (!isoDate || isoDate !== TODAY_ISO || isHolidayDate(isoDate)) {
+        if (!isoDate || isHolidayDate(isoDate)) {
           return { beforeRelease: false, label: '' };
         }
         const p = isoDate.split('-').map(Number);
@@ -4850,7 +4914,7 @@
         const releaseAt = new Date(p[0], p[1] - 1, p[2], h, m, 0, 0);
         const label = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
         return {
-          beforeRelease: Date.now() < releaseAt.getTime(),
+          beforeRelease: isoDate === TODAY_ISO && Date.now() < releaseAt.getTime(),
           label
         };
       }
@@ -4953,7 +5017,7 @@
           const wrap = document.createElement('div');
           wrap.className = 'review-quiz-field';
           const lbl = document.createElement('label');
-          lbl.textContent = `${subj.name}複習卷成績`;
+          lbl.textContent = `樂學-${subj.name}複習卷成績`;
           const inp = document.createElement('input');
           inp.type = 'text';
           inp.className = 'review-quiz-input';
@@ -5637,6 +5701,7 @@
         const isHoliday = isHolidayDate(activeDate);
         const isFuture = activeDate > TODAY_ISO;
         const releaseInfo = getParentReleaseInfo_(activeDate, student.grade);
+        const isLockedFuture = IS_PARENT_PORTAL && isFuture;
         const isLockedBeforeRelease = IS_PARENT_PORTAL && releaseInfo.beforeRelease;
         const isNotPresentParent = rec.attendance === 'leave' || rec.attendance === 'absent';
         const isSignedEffective = getEffectiveParentSigned(rec, activeDate);
@@ -5675,6 +5740,16 @@
             : (DGPA_HOLIDAY_NAMES[activeDate] ? `🔴 本日為${DGPA_HOLIDAY_NAMES[activeDate]}（假日鎖定）` : '🔴 本日為週末例假日（假日鎖定）');
           html += `<div class="attendance-bar" style="background:var(--red-bg);color:var(--red-text);font-weight:800;font-size:19px;">🔒 ${holidayLabel}</div>`;
           html += `<div style="margin-top:10px;font-size:18px;font-weight:800;color:var(--text-muted);">家長簽名狀態：不用簽名</div>`;
+        } else if (isLockedFuture) {
+          hideSignBox = true;
+          const futureTimeTxt = releaseInfo.label ? ` ${releaseInfo.label}` : '';
+          html += `
+            <div style="margin:14px 0;padding:30px 20px;border-radius:18px;background:var(--amber-bg);border:2px solid #ebd07a;color:var(--amber-text);text-align:center;">
+              <div style="font-size:44px;line-height:1.1;margin-bottom:8px;">🔒</div>
+              <div style="font-size:26px;font-weight:900;letter-spacing:0.06em;">尚未開放閱覽</div>
+              <div style="font-size:15px;font-weight:700;margin-top:8px;opacity:0.9;">本日聯絡簿預計於 ${formatDateDisplay(activeDate)}${futureTimeTxt} 後開放查看</div>
+            </div>
+          `;
         } else if (isLockedBeforeRelease) {
           hideSignBox = true;
           html += `
@@ -5707,7 +5782,7 @@
             html += `<div style="font-size:20px;font-weight:800;margin:12px 0 8px;">📝 ${revWk} 樂學複習卷成績</div>`;
             filledReviews.forEach((subj) => {
               const val = String(rec.reviewScores[subj.id]).replace(/</g, '&lt;');
-              html += `<div class="parent-hw-item"><strong>${revWk} - ${subj.name}樂學複習卷</strong><span style="font-weight:700;color:var(--primary);">${val}</span></div>`;
+              html += `<div class="parent-hw-item"><strong>${revWk} - 樂學-${subj.name}複習卷</strong><span style="font-weight:700;color:var(--primary);">${val}</span></div>`;
             });
           }
 
@@ -5763,7 +5838,10 @@
           html += `<div style="margin-top:8px;font-size:17px;font-weight:700;color:${isSignedEffective ? 'var(--green-text)' : 'var(--amber-text)'};">家長簽名狀態：${signStatusText}</div>`;
         }
 
-        if (!IS_PARENT_PORTAL && releaseInfo.beforeRelease && !isHoliday) {
+        if (!IS_PARENT_PORTAL && isFuture && !isHoliday) {
+          const futureTimeTxt = releaseInfo.label ? ` ${releaseInfo.label}` : '';
+          html = `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--amber-bg);border:1.5px solid #ebd07a;color:var(--amber-text);font-size:14px;font-weight:800;">🔒 預覽提醒：本日為未來日期，家長端目前不開放閱覽，僅顯示「尚未開放閱覽」（預計 ${formatDateDisplay(activeDate)}${futureTimeTxt} 開放；目前為老師預覽模式，仍顯示完整內容供核對）</div>` + html;
+        } else if (!IS_PARENT_PORTAL && releaseInfo.beforeRelease && !isHoliday) {
           html = `<div style="margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--amber-bg);border:1.5px solid #ebd07a;color:var(--amber-text);font-size:14px;font-weight:800;">⏳ 預覽提醒：家長端在今日 ${releaseInfo.label} 前只會看到「今日尚未上傳」（目前為老師預覽模式，仍顯示完整內容供核對）</div>` + html;
         }
 
@@ -5872,7 +5950,7 @@
           : [];
         if (filledReviews.length > 0) {
           lines.push('', `📝【${weekLabel} 樂學複習卷成績】`);
-          filledReviews.forEach((subj) => lines.push(`• ${weekLabel} - ${subj.name}樂學複習卷：${rec.reviewScores[subj.id].trim()}`));
+          filledReviews.forEach((subj) => lines.push(`• ${weekLabel} - 樂學-${subj.name}複習卷：${rec.reviewScores[subj.id].trim()}`));
         }
         const filledHw = [...DEFAULT_SUBJECTS_PRIMARY, ...DEFAULT_SUBJECTS_EXTRA].filter((subj) => {
           const hw = rec.homework && rec.homework[subj.id];
