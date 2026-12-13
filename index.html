@@ -2489,9 +2489,9 @@
       }
     }
 
-    /* 平板直向、中窄螢幕 (<= 860px) 與所有觸控裝置（避免 Messenger / LINE WebView 系統放大字體時擠爆日期框）：
+    /* 平板直向／橫向、中窄螢幕 (<= 1024px) 與所有觸控裝置（避免 Messenger / LINE WebView 系統放大字體時擠爆日期框）：
        家長端頁首與日期框改為滿版上下排列，確保日期與四顆導覽鈕永遠寬敞不溢位 */
-    @media (max-width: 860px), (pointer: coarse) {
+    @media (max-width: 1024px), (pointer: coarse) {
       .parent-preview-card {
         padding: 18px 16px !important;
       }
