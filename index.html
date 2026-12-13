@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>樂學文理補習班 - 課指班電子聯絡簿</title>
   <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <script>
@@ -780,25 +783,23 @@
     }
 
     .date-nav-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       width: 100%;
     }
 
     .date-nav-btn {
-      min-width: 0;
-      width: 100%;
-      padding: 8px 4px;
+      flex: 1 1 calc(25% - 6px);
+      min-width: 68px;
+      padding: 8px 6px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border);
       background: var(--bg-card-soft);
-      font-size: clamp(12.5px, 1.6vw, 15px);
+      font-size: clamp(12.5px, 1.5vw, 15px);
       font-weight: 600;
       color: var(--text-main);
       text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
       box-sizing: border-box;
     }
 
@@ -1913,9 +1914,9 @@
     }
 
     .parent-header-cal {
-      flex: 0 0 385px;
-      width: 385px;
-      max-width: 100%;
+      flex: 1 1 380px;
+      width: 100%;
+      max-width: 430px;
       background: var(--bg-card-soft);
       border: 1px solid var(--border-strong);
       border-radius: 16px;
@@ -2090,8 +2091,9 @@
       justify-content: center;
     }
 
-    /* 桌電老師操作端專屬（>= 1181px）：等比精巧縮放 + 左側整欄浮動跟隨滾動 */
-    @media (min-width: 1181px) {
+    /* 桌電滑鼠老師操作端專屬（>= 1181px 且為滑鼠精準指標）：等比精巧縮放 + 左側整欄浮動跟隨滾動
+       刻意排除觸控平板（pointer: coarse），避免 Android WebView / Messenger 大字體與 zoom 衝突 */
+    @media (min-width: 1181px) and (hover: hover) and (pointer: fine) {
       body:not(.parent-portal-mode) .topbar,
       body:not(.parent-portal-mode) #leftSidebar,
       body:not(.parent-portal-mode) #teacherWorkspace,
@@ -2158,9 +2160,9 @@
       }
     }
 
-    /* 橫向平板老師端專屬最佳化 (961px ~ 1180px，例如三星平板／iPad 橫向)：
-       不使用 zoom，維持 1:1 清晰觸控；浮動送出列改停靠右下角，不切邊也不擋頂部工具列 */
-    @media (max-width: 1180px) and (min-width: 961px) {
+    /* 橫向平板與所有觸控平板老師端專屬最佳化（含高解析度三星平板／iPad／Messenger 內建瀏覽器）：
+       絕不使用 zoom，維持 1:1 清晰觸控；浮動送出列停靠右下角，不切邊也不擋頂部工具列 */
+    @media (min-width: 961px) and (max-width: 1180px), (min-width: 961px) and (pointer: coarse) {
       body:not(.parent-portal-mode) .topbar {
         position: static;
         padding: 10px 14px;
@@ -2173,9 +2175,9 @@
         align-items: flex-start;
       }
       body:not(.parent-portal-mode) #leftSidebar {
-        width: 286px;
-        flex: 0 0 286px;
-        min-width: 286px;
+        width: 300px;
+        flex: 0 0 300px;
+        min-width: 280px;
         position: sticky;
         top: 12px;
         align-self: flex-start;
@@ -2387,8 +2389,8 @@
       text-overflow: ellipsis;
     }
 
-    /* 筆電螢幕最佳化 (1181px ~ 1366px)：保留右側浮動按鈕專屬獨立空間 */
-    @media (max-width: 1366px) and (min-width: 1181px) {
+    /* 筆電螢幕最佳化 (1181px ~ 1366px 滑鼠桌電)：保留右側浮動按鈕專屬獨立空間 */
+    @media (max-width: 1366px) and (min-width: 1181px) and (hover: hover) and (pointer: fine) {
       body:not(.parent-portal-mode) #leftSidebar {
         width: 330px;
         flex: 0 0 330px;
@@ -2487,8 +2489,9 @@
       }
     }
 
-    /* 平板直向與中窄螢幕 (<= 860px)：家長端頁首與日期框改為滿版上下排列，避免縮在左側或日曆按鈕爆框 */
-    @media (max-width: 860px) {
+    /* 平板直向、中窄螢幕 (<= 860px) 與所有觸控裝置（避免 Messenger / LINE WebView 系統放大字體時擠爆日期框）：
+       家長端頁首與日期框改為滿版上下排列，確保日期與四顆導覽鈕永遠寬敞不溢位 */
+    @media (max-width: 860px), (pointer: coarse) {
       .parent-preview-card {
         padding: 18px 16px !important;
       }
@@ -2700,9 +2703,89 @@
         display: none;
       }
     }
+
+    /* Messenger / LINE 內建瀏覽器與觸控平板雙重強制安全模式：
+       即使平板解析度高於 1180px 或 WebView 系統字體被放大，也絕不啟用 zoom 且保證不爆框、不切邊 */
+    body.inapp-or-touch .topbar,
+    body.inapp-or-touch #leftSidebar,
+    body.inapp-or-touch #teacherWorkspace,
+    body.inapp-or-touch .splitter-col,
+    body.inapp-or-touch .floating-right-dock {
+      zoom: 1 !important;
+    }
+    body.inapp-or-touch .parent-header-grid {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 14px !important;
+    }
+    body.inapp-or-touch .parent-header-left,
+    body.inapp-or-touch .parent-header-cal {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+    }
+    body.inapp-or-touch:not(.parent-portal-mode) .topbar {
+      position: static !important;
+      padding: 10px 14px !important;
+    }
+    body.inapp-or-touch:not(.parent-portal-mode) .workspace {
+      max-width: 100% !important;
+      padding: 12px 14px calc(92px + env(safe-area-inset-bottom)) 14px !important;
+      gap: 12px !important;
+    }
+    @media (min-width: 961px) {
+      body.inapp-or-touch:not(.parent-portal-mode) #leftSidebar {
+        width: 290px !important;
+        flex: 0 0 290px !important;
+        min-width: 280px !important;
+      }
+      body.inapp-or-touch:not(.parent-portal-mode) #teacherWorkspace {
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+      }
+    }
+    body.inapp-or-touch:not(.parent-portal-mode) .floating-right-dock {
+      top: auto !important;
+      bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+      right: 14px !important;
+      transform: none !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    body.inapp-or-touch:not(.parent-portal-mode) .floating-scroll-group {
+      flex-direction: row !important;
+      gap: 6px !important;
+    }
+    body.inapp-or-touch:not(.parent-portal-mode) .floating-scroll-btn {
+      width: 38px !important;
+      height: 38px !important;
+      font-size: 14px !important;
+    }
+    body.inapp-or-touch:not(.parent-portal-mode) .floating-send-btn {
+      width: auto !important;
+      min-width: 88px !important;
+      height: 48px !important;
+      padding: 0 16px !important;
+      border-radius: 999px !important;
+      flex-direction: row !important;
+      gap: 6px !important;
+      font-size: 16px !important;
+    }
   </style>
 </head>
 <body>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isInApp = /FBAN|FBAV|FB_IAB|Messenger|Line\/|Instagram|WebView|; wv\)/i.test(ua);
+      var isTouchDevice = /Android|iPad|iPhone|iPod/i.test(ua) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      if (isInApp || isTouchDevice) {
+        document.body.classList.add('inapp-or-touch');
+      }
+    })();
+  </script>
   <!-- Top Header -->
   <header class="topbar">
     <div class="topbar-left">
