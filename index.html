@@ -890,6 +890,123 @@
       box-shadow: 0 0 0 1px rgba(255,255,255,0.8) inset;
     }
 
+    .mini-cal-day.cal-signed::after {
+      content: '✓';
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 13px;
+      height: 13px;
+      line-height: 13px;
+      border-radius: 50%;
+      background: #15803d;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+    }
+
+    .cal-signed-legend-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #15803d;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .mini-cal-legend .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .parent-top-sign-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      text-wrap: balance;
+      word-break: keep-all;
+      max-width: 100%;
+      line-height: 1.4;
+      box-sizing: border-box;
+    }
+
+    .parent-top-sign-badge.is-signed {
+      background: var(--green-bg);
+      border: 1.5px solid #8fd4a8;
+      color: var(--green-text);
+    }
+
+    .parent-top-sign-badge.is-pending {
+      background: var(--amber-bg);
+      border: 1.5px solid #f0d796;
+      color: var(--amber-text);
+    }
+
+    .parent-top-sign-badge.is-expired {
+      background: var(--red-bg);
+      border: 1.5px solid #eba8a8;
+      color: var(--red-text);
+    }
+
+    .btn-save-primary.is-signed-btn {
+      background: #2e7d32;
+    }
+
+    .btn-save-primary.is-signed-btn:hover {
+      background: #256628;
+    }
+
+    .parent-receipt-stamp {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--green-bg);
+      border: 1.5px solid #9fd8b4;
+      color: var(--green-text);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+    }
+
+    .parent-sign-action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .parent-sign-action-row .smart-input {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    .parent-sign-action-row .btn-save-primary {
+      flex: 0 0 auto;
+      max-width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+
     .mini-cal-legend {
       display: flex;
       flex-wrap: wrap;
@@ -2645,6 +2762,19 @@
         padding: 6px 16px !important;
         width: 100%;
       }
+      .parent-sign-action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .parent-sign-action-row .smart-input,
+      .parent-sign-action-row .btn-save-primary {
+        width: 100%;
+        flex: 1 1 auto;
+      }
+      .parent-top-sign-badge {
+        font-size: 13px;
+        padding: 5px 12px;
+      }
       .parent-hw-item {
         flex-direction: column;
         align-items: flex-start;
@@ -3313,6 +3443,7 @@
                 <div id="parentViewStudentLine" style="background:var(--bg-card-soft);border:1px solid var(--border);border-radius:999px;padding:7px 20px;font-size:19px;font-weight:800;color:var(--primary);text-align:center;max-width:100%;word-break:keep-all;">
                   王苡晨（石泉-一年仁班）｜第十五週
                 </div>
+                <div id="parentTopSignBadge" class="parent-top-sign-badge hidden"></div>
               </div>
 
               <!-- Right Column: Polished Synced Calendar Widget -->
@@ -3348,6 +3479,7 @@
                     <span class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span>請假</span>
                     <span class="legend-item"><span class="legend-dot" style="background:#15803d;"></span>進班</span>
                     <span class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span>假日/週末/颱風假</span>
+                    <span class="legend-item"><span class="cal-signed-legend-dot">✓</span>已簽名</span>
                   </div>
                 </div>
               </div>
@@ -3470,10 +3602,11 @@
               <button id="openParentRoleSmartBtn" class="btn-chip warn" type="button">💡 常用智慧庫</button>
             </div>
             <div id="parentRoleCheckboxes" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="parent-sign-action-row">
               <input id="parentSignNameInput" class="smart-input" type="text" placeholder="或自訂稱謂／姓名（選填）" />
               <button id="parentSignSubmitBtn" class="btn-save-primary" type="button">✅ 送出家長簽名</button>
             </div>
+            <div id="parentReceiptStamp" class="parent-receipt-stamp hidden"></div>
             <div id="parentSubmitSuccessBanner" class="hidden" style="margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--green-bg);border:2px solid #8fd4a8;color:var(--green-text);font-size:17px;font-weight:800;line-height:1.5;text-align:center;">
               ✅ 已成功回傳聯絡簿<br><span style="font-size:15px;font-weight:700;">（如有交辦事項，老師上班後會於聯絡簿或官 LINE 確認與回覆）</span>
             </div>
@@ -6142,9 +6275,60 @@
         signBox.classList.toggle('hidden', hideSignBox);
         signBox.classList.toggle('is-locked', isHoliday || isFuture || isExpiredLock);
         const submitBtnEl = document.getElementById('parentSignSubmitBtn');
+        const signedTimeLabel = formatReceiveTime(rec.parentSignedAt);
         if (submitBtnEl) {
           submitBtnEl.disabled = isHoliday || isFuture || isExpiredLock || isSubmittingParentSign;
-          submitBtnEl.textContent = isSubmittingParentSign ? '⏳ 傳送中，請稍候...' : '✅ 送出家長簽名';
+          submitBtnEl.classList.toggle('is-signed-btn', !isSubmittingParentSign && isSignedEffective && !isHoliday && !isFuture);
+          if (isSubmittingParentSign) {
+            submitBtnEl.textContent = '⏳ 傳送中，請稍候...';
+          } else if (isSignedEffective && !isHoliday && !isFuture) {
+            submitBtnEl.textContent = isExpiredLock ? '✅ 已完成回傳' : '✅ 已回傳（可再修改）';
+          } else {
+            submitBtnEl.textContent = '✅ 送出家長簽名';
+          }
+        }
+
+        // 1. 頂部姓名列下方「一眼可見」簽名狀態徽章
+        const topSignBadge = document.getElementById('parentTopSignBadge');
+        if (topSignBadge) {
+          if (hideSignBox || isHoliday || isFuture) {
+            topSignBadge.classList.add('hidden');
+          } else {
+            topSignBadge.classList.remove('hidden', 'is-signed', 'is-pending', 'is-expired');
+            if (isSignedEffective) {
+              topSignBadge.classList.add('is-signed');
+              const who = rec.parentSignName || '家長';
+              topSignBadge.textContent = signedTimeLabel
+                ? `✅ 已簽名｜${who} ${signedTimeLabel}`
+                : `✅ 已簽名｜${who}`;
+            } else if (isExpiredLock) {
+              topSignBadge.classList.add('is-expired');
+              topSignBadge.textContent = '⏰ 已超過簽名時間（未簽名）';
+            } else {
+              topSignBadge.classList.add('is-pending');
+              topSignBadge.textContent = '⏳ 本日尚未簽名';
+            }
+          }
+        }
+
+        // 2. 送出按鈕正下方常駐「雲端收訖時間戳」（未鎖定前提供明確已送出憑證，並保留修改彈性）
+        const receiptStamp = document.getElementById('parentReceiptStamp');
+        if (receiptStamp) {
+          if (!hideSignBox && !isHoliday && !isFuture && isSignedEffective && !isExpiredLock) {
+            const who = String(rec.parentSignName || '家長').replace(/</g, '&lt;');
+            const timePart = signedTimeLabel ? ` 於 ${signedTimeLabel}` : '';
+            const actionTags = [];
+            if (rec.parentLeaveType && String(rec.parentLeaveType).trim()) actionTags.push(`請假（${String(rec.parentLeaveType).trim().replace(/</g, '&lt;')}）`);
+            if ((rec.parentAssistType && String(rec.parentAssistType).trim()) || (rec.parentAssistNote && String(rec.parentAssistNote).trim())) actionTags.push('需請老師協助');
+            if (rec.parentMessage && String(rec.parentMessage).trim()) actionTags.push('家長留言');
+            const extraLine = actionTags.length > 0
+              ? `<div style="margin-top:2px;font-size:13px;opacity:0.92;">📌 已同步交辦事項：${actionTags.join('、')}</div>`
+              : '';
+            receiptStamp.innerHTML = `✔ 雲端已收到｜${who}${timePart} 回傳完成${extraLine}`;
+            receiptStamp.classList.remove('hidden');
+          } else {
+            receiptStamp.classList.add('hidden');
+          }
         }
 
         // Render Parent Role Checkboxes（預設顯示：爸爸、媽媽、阿姨、叔叔，並自動記住前一次勾選的身分）
@@ -8058,6 +8242,10 @@
           else if (activeRec && activeRec.attendance === 'leave') btn.classList.add('cal-leave');
           else if (activeRec && (isRecordDone(activeRec) || (activeRec.message && activeRec.message.trim()))) btn.classList.add('cal-data');
           else if (isHoliday) btn.classList.add('cal-holiday');
+          if (activeRec && getEffectiveParentSigned(activeRec, iso)) {
+            btn.classList.add('cal-signed');
+            btn.title = '已簽名（' + (activeRec.parentSignName || '家長') + '）';
+          }
           if (iso === activeDate) btn.classList.add('selected');
           btn.addEventListener('click', () => {
             activeDate = iso;
