@@ -3955,6 +3955,7 @@
       const IS_PARENT_PORTAL = PARENT_TOKEN.length > 0;
       let teacherPassword = sessionStorage.getItem(SESSION_PWD_KEY) || '';
       let cloudConnected = false;
+      let isSubmittingParentSign = false;
       let autoSyncTimer = null;
       let cloudSyncSinceDate = '';
       const fetchedOlderDates = new Set();
@@ -6141,7 +6142,10 @@
         signBox.classList.toggle('hidden', hideSignBox);
         signBox.classList.toggle('is-locked', isHoliday || isFuture || isExpiredLock);
         const submitBtnEl = document.getElementById('parentSignSubmitBtn');
-        if (submitBtnEl) submitBtnEl.disabled = isHoliday || isFuture || isExpiredLock;
+        if (submitBtnEl) {
+          submitBtnEl.disabled = isHoliday || isFuture || isExpiredLock || isSubmittingParentSign;
+          submitBtnEl.textContent = isSubmittingParentSign ? '⏳ 傳送中，請稍候...' : '✅ 送出家長簽名';
+        }
 
         // Render Parent Role Checkboxes（預設顯示：爸爸、媽媽、阿姨、叔叔，並自動記住前一次勾選的身分）
         const rolesWrap = document.getElementById('parentRoleCheckboxes');
@@ -8132,6 +8136,7 @@
 
       // Parent Sign Submission (syncs immediately to Google Sheet & Teacher View)
       document.getElementById('parentSignSubmitBtn').addEventListener('click', async () => {
+        if (isSubmittingParentSign) return;
         if (isHolidayDate(activeDate) || activeDate > TODAY_ISO) {
           showToast('本日已鎖定或尚未開放簽名');
           return;
@@ -8146,6 +8151,10 @@
         const customName = document.getElementById('parentSignNameInput').value.trim();
         const checkedChk = document.querySelector('input[name="parentRoleChk"]:checked');
         const signIdentity = customName || (checkedChk ? checkedChk.value : '') || state.lastParentSignRole || '媽媽';
+        const prevSigned = rec.parentSigned;
+        const prevSignName = rec.parentSignName;
+        const prevSignedAt = rec.parentSignedAt;
+
         rec.parentSigned = true;
         rec.parentSignName = signIdentity;
         rec.parentSignedAt = new Date().toISOString();
@@ -8160,9 +8169,14 @@
         rec.parentMessage = document.getElementById('parentMessageInput').value.trim();
         state.lastParentSignRole = signIdentity;
         saveState();
-        renderAll();
 
         if (IS_PARENT_PORTAL && getApiUrl()) {
+          const btnEl = document.getElementById('parentSignSubmitBtn');
+          isSubmittingParentSign = true;
+          if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.textContent = '⏳ 傳送中，請稍候...';
+          }
           try {
             showToast('正在送出簽名至補習班...');
             const resp = await apiPost({
@@ -8185,18 +8199,30 @@
             if (resp && resp.ok) {
               if (resp.parentSignedAt) rec.parentSignedAt = resp.parentSignedAt;
               try { localStorage.setItem('lexue_last_parent_role', signIdentity); } catch (e) {}
-              renderAll();
+              saveState();
               showToast('✅ 已成功回傳聯絡簿（如有交辦事項，老師上班後會於聯絡簿或官 LINE 確認與回覆）');
               return;
             } else {
+              rec.parentSigned = prevSigned;
+              rec.parentSignName = prevSignName;
+              rec.parentSignedAt = prevSignedAt;
+              saveState();
               showToast('送出失敗：' + ((resp && resp.error) || '請稍後再試'));
               return;
             }
           } catch (err) {
+            rec.parentSigned = prevSigned;
+            rec.parentSignName = prevSignName;
+            rec.parentSignedAt = prevSignedAt;
+            saveState();
             showToast('連線異常，請確認網路後重新點擊簽名');
             return;
+          } finally {
+            isSubmittingParentSign = false;
+            renderAll();
           }
         }
+        renderAll();
         try { localStorage.setItem('lexue_last_parent_role', signIdentity); } catch (e) {}
         showToast('✅ 已成功回傳聯絡簿（如有交辦事項，老師上班後會於聯絡簿或官 LINE 確認與回覆）');
       });
