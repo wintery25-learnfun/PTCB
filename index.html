@@ -4069,7 +4069,7 @@
         const day = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${day}`;
       }
-      const TODAY_ISO = getLocalTodayIso();
+      let TODAY_ISO = getLocalTodayIso();
       const URL_PARAMS = new URLSearchParams(window.location.search);
       const BOUND_PARENT_KEY = 'lexue_bound_parent_token';
       const IS_FORCE_TEACHER = (URL_PARAMS.get('mode') || '').trim().toLowerCase() === 'teacher';
@@ -9323,6 +9323,11 @@
             }
           }
           if (data.syncSinceDate) cloudSyncSinceDate = data.syncSinceDate;
+          // 若為背景靜默同步（silent），保留老師目前畫面上正在填寫的該生草稿，只更新該生的家長回傳欄位
+          let editingDraft = null;
+          if (silent && !IS_PARENT_PORTAL && activeDate && activeStudentId && state.records && state.records[activeDate] && state.records[activeDate][activeStudentId]) {
+            editingDraft = clone(state.records[activeDate][activeStudentId]);
+          }
           if (data.records) {
             if (cloudSyncSinceDate) {
               // 保留之前手動查詢載入的更早歷史日期，僅更新最近 45 天資料
@@ -9335,6 +9340,32 @@
               state.records = Object.assign(preservedOlder, data.records);
             } else {
               state.records = data.records;
+            }
+          }
+          if (editingDraft) {
+            if (!state.records[activeDate]) state.records[activeDate] = {};
+            const cloudActive = state.records[activeDate][activeStudentId];
+            if (cloudActive && typeof cloudActive === 'object') {
+              // 以老師正在編輯的本機草稿為主，但同步帶入雲端最新的家長簽名與留言
+              const mergedActive = Object.assign({}, editingDraft);
+              const cloudSignedAt = String(cloudActive.parentSignedAt || '');
+              const draftSignedAt = String(editingDraft.parentSignedAt || '');
+              if ((cloudActive.parentSigned && !editingDraft.parentSigned) || (cloudSignedAt && (!draftSignedAt || cloudSignedAt > draftSignedAt))) {
+                mergedActive.parentSigned = !!cloudActive.parentSigned;
+                mergedActive.parentSignName = cloudActive.parentSignName || '';
+                mergedActive.parentSignedAt = cloudActive.parentSignedAt || '';
+                mergedActive.parentLeaveType = cloudActive.parentLeaveType || '';
+                mergedActive.parentLeaveMode = cloudActive.parentLeaveMode || 'single';
+                mergedActive.parentLeaveSingleDate = cloudActive.parentLeaveSingleDate || '';
+                mergedActive.parentLeaveStartDate = cloudActive.parentLeaveStartDate || '';
+                mergedActive.parentLeaveEndDate = cloudActive.parentLeaveEndDate || '';
+                mergedActive.parentAssistType = cloudActive.parentAssistType || '';
+                mergedActive.parentAssistNote = cloudActive.parentAssistNote || '';
+                mergedActive.parentMessage = cloudActive.parentMessage || '';
+              }
+              state.records[activeDate][activeStudentId] = mergedActive;
+            } else {
+              state.records[activeDate][activeStudentId] = editingDraft;
             }
           }
           if (data.smartLib && Object.keys(data.smartLib).length > 0) {
@@ -9381,10 +9412,39 @@
         return c;
       }
 
+      function isTeacherActivelyEditing_() {
+        if (IS_PARENT_PORTAL) return false;
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = String(el.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      }
+
+      function refreshTodayIfRolledOver_() {
+        const nowIso = getLocalTodayIso();
+        if (nowIso === TODAY_ISO) return false;
+        const oldToday = TODAY_ISO;
+        TODAY_ISO = nowIso;
+        if (activeDate === oldToday) {
+          activeDate = TODAY_ISO;
+          calViewYear = Number(TODAY_ISO.slice(0, 4));
+          calViewMonth = Number(TODAY_ISO.slice(5, 7)) - 1;
+        }
+        renderAll();
+        return true;
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          refreshTodayIfRolledOver_();
+        }
+      });
+
       function startAutoSyncLoop() {
         if (autoSyncTimer) clearInterval(autoSyncTimer);
         autoSyncTimer = setInterval(() => {
-          if (cloudConnected && !IS_PARENT_PORTAL && !document.hidden) {
+          refreshTodayIfRolledOver_();
+          if (cloudConnected && !IS_PARENT_PORTAL && !document.hidden && !isTeacherActivelyEditing_()) {
             syncFromCloud(true);
           }
         }, AUTO_SYNC_INTERVAL_MS);
